@@ -1,0 +1,122 @@
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import inch
+from reportlab.lib import colors
+
+file_path = "/mnt/data/messgo_two_page_menu.pdf"
+
+styles = getSampleStyleSheet()
+
+logo_style = ParagraphStyle(
+    "logo",
+    parent=styles["Title"],
+    alignment=1,
+    fontSize=36,
+    spaceAfter=6
+)
+
+tagline_style = ParagraphStyle(
+    "tagline",
+    parent=styles["Heading3"],
+    alignment=1,
+    textColor=colors.grey
+)
+
+section_style = ParagraphStyle(
+    "section",
+    parent=styles["Heading2"],
+    spaceBefore=10,
+    spaceAfter=6
+)
+
+item_style = ParagraphStyle("item", parent=styles["BodyText"])
+
+story = []
+
+# Logo header
+story.append(Paragraph("MESSGO", logo_style))
+story.append(Paragraph("From Every State to Every Soldier", tagline_style))
+story.append(Spacer(1,12))
+
+# tricolor bar
+tricolor = Table([["","",""]], colWidths=[2.2*inch,2.2*inch,2.2*inch], rowHeights=[12])
+tricolor.setStyle(TableStyle([
+    ("BACKGROUND",(0,0),(0,0),colors.orange),
+    ("BACKGROUND",(1,0),(1,0),colors.white),
+    ("BACKGROUND",(2,0),(2,0),colors.green),
+]))
+story.append(tricolor)
+story.append(Spacer(1,20))
+
+menu_sections_page1 = {
+"Starters & Snacks":[
+"Paneer Tikka","Chicken Tikka","Veg Momos","Chicken Momos","Samosa","Spring Rolls","Pakora Platter"
+],
+"North Indian Specials":[
+"Butter Chicken","Chole Bhature","Amritsari Kulcha","Paneer Butter Masala","Awadhi Biryani","Tunday Kebab"
+],
+"West India Specials":[
+"Dhokla","Khandvi","Undhiyu","Dal Baati Churma","Pav Bhaji","Vada Pav"
+],
+"South India Specials":[
+"Idli Sambar","Masala Dosa","Pongal","Malabar Biryani","Appam & Stew","Chettinad Chicken"
+]
+}
+
+for sec, items in menu_sections_page1.items():
+    story.append(Paragraph(sec, section_style))
+    data = [["Item","Price"]] + [[Paragraph(i,item_style),""] for i in items]
+    t = Table(data, colWidths=[4.8*inch,1.5*inch])
+    t.setStyle(TableStyle([
+        ("BACKGROUND",(0,0),(-1,0),colors.lightgrey),
+        ("GRID",(0,0),(-1,-1),0.25,colors.grey),
+        ("ALIGN",(1,1),(1,-1),"CENTER")
+    ]))
+    story.append(t)
+    story.append(Spacer(1,10))
+
+story.append(PageBreak())
+
+# Page 2 header
+story.append(Paragraph("MESSGO MENU", logo_style))
+story.append(Paragraph("Taste of Every Indian State", tagline_style))
+story.append(Spacer(1,12))
+
+menu_sections_page2 = {
+"East India Specials":[
+"Macher Jhol","Kolkata Biryani","Mishti Doi","Litti Chokha"
+],
+"North-East Specials":[
+"Thukpa","Steamed Momos","Bamboo Shoot Curry","Jadoh"
+],
+"Rice & Biryani":[
+"Hyderabadi Chicken Biryani","Veg Biryani","Jeera Rice","Pulao"
+],
+"Breads":[
+"Tandoori Roti","Butter Naan","Garlic Naan","Paratha"
+],
+"Desserts":[
+"Gulab Jamun","Jalebi","Kheer","Gajar Ka Halwa","Mysore Pak"
+],
+"Beverages":[
+"Masala Chai","Filter Coffee","Sweet Lassi","Buttermilk","Lemon Soda"
+]
+}
+
+for sec, items in menu_sections_page2.items():
+    story.append(Paragraph(sec, section_style))
+    data = [["Item","Price"]] + [[Paragraph(i,item_style),""] for i in items]
+    t = Table(data, colWidths=[4.8*inch,1.5*inch])
+    t.setStyle(TableStyle([
+        ("BACKGROUND",(0,0),(-1,0),colors.lightgrey),
+        ("GRID",(0,0),(-1,-1),0.25,colors.grey),
+        ("ALIGN",(1,1),(1,-1),"CENTER")
+    ]))
+    story.append(t)
+    story.append(Spacer(1,10))
+
+doc = SimpleDocTemplate(file_path, pagesize=A4)
+doc.build(story)
+
+file_path
